@@ -23,7 +23,7 @@ export class Hud {
       el('muteBtn').setAttribute('aria-label', muted ? 'Turn sound on' : 'Mute sound');
       el('help').textContent = settings.touchMode
         ? 'Joystick to walk, drag the screen to look, ♥ to send a heart.'
-        : 'WASD to walk, mouse to look, Shift to run, H to send a heart, Esc for the menu.';
+        : 'WASD to walk, mouse to look (or drag), Shift to run, H to send a heart, Esc for the menu.';
     });
   }
 

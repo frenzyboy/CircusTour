@@ -1,6 +1,6 @@
-import '@fontsource/fredoka/400.css';
-import '@fontsource/fredoka/600.css';
-import '@fontsource/pacifico/400.css';
+import '@fontsource/fredoka/latin-400.css';
+import '@fontsource/fredoka/latin-600.css';
+import '@fontsource/pacifico/latin-400.css';
 import './styles/style.css';
 import { Game } from './core/Game';
 import { el } from './ui/dom';

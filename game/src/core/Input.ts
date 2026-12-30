@@ -2,6 +2,8 @@ import type { SettingsStore } from './SettingsStore';
 import { el } from '../ui/dom';
 
 
+const CLICK_SLOP = 6;
+
 /** Merges keyboard, mouse, and touch into one set of values the game reads. */
 export class Input {
   /** Strafe (x) and forward (y), length at most 1. */
@@ -17,6 +19,9 @@ export class Input {
   private runToggle = false;
   private lookPointer: number | null = null;
   private last = { x: 0, y: 0 };
+  private dragged = 0;
+  /** Some viewers (such as embedded pages) never allow mouse capture; then she drags to look. */
+  private lockRefused = false;
 
   constructor(private canvas: HTMLCanvasElement, private settings: SettingsStore) {
     addEventListener('keydown', (e) => {
@@ -34,7 +39,8 @@ export class Input {
 
     // Leaving pointer lock (Esc) opens the menu; the browser swallows that Esc.
     document.addEventListener('pointerlockchange', () => {
-      if (!document.pointerLockElement && this.enabled && !this.settings.touchMode) this.onMenu();
+      if (document.pointerLockElement) this.lockRefused = false;
+      else if (this.enabled && !this.settings.touchMode) this.onMenu();
     });
     document.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement) this.addLook(e.movementX, e.movementY, 0.0022);
@@ -42,23 +48,24 @@ export class Input {
 
     canvas.addEventListener('pointerdown', (e) => {
       if (!this.enabled) return;
-      if (!this.settings.touchMode) {
-        if (document.pointerLockElement) this.onAction();
-        else this.lock();
-        return;
-      }
+      if (document.pointerLockElement) { this.onAction(); return; }
       if (this.lookPointer !== null) return;
       this.lookPointer = e.pointerId;
+      this.dragged = 0;
       this.last = { x: e.clientX, y: e.clientY };
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerId !== this.lookPointer) return;
-      this.addLook(e.clientX - this.last.x, e.clientY - this.last.y, 0.005);
+      const dx = e.clientX - this.last.x, dy = e.clientY - this.last.y;
+      this.dragged += Math.hypot(dx, dy);
+      this.addLook(dx, dy, 0.005);
       this.last = { x: e.clientX, y: e.clientY };
     });
     const endLook = (e: PointerEvent) => {
-      if (e.pointerId === this.lookPointer) this.lookPointer = null;
+      if (e.pointerId !== this.lookPointer) return;
+      this.lookPointer = null;
+      if (e.type === 'pointerup' && !this.settings.touchMode && this.dragged < CLICK_SLOP) this.clickUnlocked();
     };
     canvas.addEventListener('pointerup', endLook);
     canvas.addEventListener('pointercancel', endLook);
@@ -84,7 +91,7 @@ export class Input {
   lock() {
     if (this.settings.touchMode || !this.canvas.requestPointerLock) return;
     // Browsers refuse a re-lock right after Esc; the next click tries again.
-    Promise.resolve(this.canvas.requestPointerLock()).catch(() => {});
+    Promise.resolve(this.canvas.requestPointerLock()).catch(() => { this.lockRefused = true; });
   }
 
   update() {
@@ -110,6 +117,11 @@ export class Input {
     this.lookPointer = null;
     this.setRun(false);
     el('knob').style.transform = '';
+  }
+
+  private clickUnlocked() {
+    if (this.lockRefused) this.onAction();
+    this.lock();
   }
 
   private setRun(on: boolean) {

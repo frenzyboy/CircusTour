@@ -15,6 +15,8 @@ CircusTour is a first-person circus date game for the browser. The player is a g
 - `npm run build`: type-check and build to `dist/`
 - `npm run preview`: serve the built site
 
+To update the playable Claude page, build, then republish the files in `game/dist/` to the existing artifact https://claude.ai/artifact/XWXThmSZJtzzyD2TgMKd9U (do not create a new one), removing old hashed files under `assets/`. The Claude viewer may refuse mouse capture, so `Input` falls back to dragging to look.
+
 There is no linter or automated test suite. Vite is held at version 6 because newer major versions need a newer Node than the 22.11 installed here.
 
 ## Architecture (`game/src/`)
