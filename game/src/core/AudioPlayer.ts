@@ -27,8 +27,8 @@ export class AudioPlayer {
     music.connect(ctx.destination);
     effects.connect(ctx.destination);
     this.settings.watch(() => {
-      music.gain.value = this.settings.current.music ? 0.35 : 0;
-      effects.gain.value = this.settings.current.sound ? 0.5 : 0;
+      music.gain.value = !this.settings.current.muted && this.settings.current.music ? 0.35 : 0;
+      effects.gain.value = !this.settings.current.muted && this.settings.current.sound ? 0.5 : 0;
     });
     document.addEventListener('visibilitychange', () => {
       void (document.hidden ? ctx.suspend() : ctx.resume());

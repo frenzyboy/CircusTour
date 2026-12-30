@@ -6,7 +6,7 @@ A first-person night at the circus for two. The player is a girl exploring the f
 - **Language and tools:** TypeScript, Three.js (3D), Vite (dev server and build), HTML/CSS (menus).
 - **Single player:** no server or online play. The boy only follows; he does not play for her.
 - **Physics:** simple built-in collisions. Consider the Rapier library only if a throwing game needs real physics.
-- **Style:** low-poly, night-time, warm lights. Must run smoothly on phones.
+- **Style:** night-time circus with warm lights. Characters (big-headed cartoon boy and girl) and interface (white cards, pink buttons, speech bubbles) follow the DateWithMe site. Must run smoothly on phones.
 
 ## Controls
 | | Computer | Phone |
@@ -34,7 +34,7 @@ The menu covers joystick (auto/on/off, side, size), look speed, music, sound eff
 Winning earns tickets. Tickets buy prizes (teddy bear, flowers, hat) that she can give to the boy.
 
 ## Build steps
-- [x] **1. Fairground:** walking, collisions, attractions, joystick, menu, music, and the boy following (moved forward from step 3)
+- [x] **1. Fairground:** walking, collisions, attractions, joystick, menu, music, the boy following, and the DateWithMe characters and interface style
 - [ ] **2. Mini game system and Shooting Gallery:** the first playable game; the boy cheers
 - [ ] **3. Other mini games**, one at a time
 - [ ] **4. Tickets, prizes, and gifts**

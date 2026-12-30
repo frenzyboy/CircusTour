@@ -16,7 +16,7 @@ export class BigTop extends Attraction {
       mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 6), mat(0xffd27a), 0, 12.4, 0),
       mesh(new THREE.BoxGeometry(1.4, 0.7, 0.05), mat(0xffd27a, 0.5), 0.7, 13.2, 0),
     );
-    const top = sign('THE BIG TOP', 5.5);
+    const top = sign('The Big Top', 5.5);
     top.position.set(0, 4.3, 9.2);
     tent.add(top);
     this.group.add(tent);

@@ -3,6 +3,7 @@ export interface Settings {
   side: 'left' | 'right';
   stickSize: number;
   sensitivity: number;
+  muted: boolean;
   music: boolean;
   sound: boolean;
   graphics: 'low' | 'high';
@@ -19,7 +20,7 @@ export class SettingsStore {
   constructor() {
     this.values = {
       joystick: 'auto', side: 'left', stickSize: 130, sensitivity: 1,
-      music: true, sound: true, graphics: this.coarse.matches ? 'low' : 'high',
+      muted: false, music: true, sound: true, graphics: this.coarse.matches ? 'low' : 'high',
       ...this.load(),
     };
   }

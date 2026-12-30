@@ -1,9 +1,16 @@
+import '@fontsource/fredoka/400.css';
+import '@fontsource/fredoka/600.css';
+import '@fontsource/pacifico/400.css';
 import './styles/style.css';
 import { Game } from './core/Game';
 import { el } from './ui/dom';
 
-const game = new Game(el<HTMLCanvasElement>('view'));
-game.run();
+function launch() {
+  const game = new Game(el<HTMLCanvasElement>('view'));
+  game.run();
+  // Lets browser tests inspect the running game; not included in the published build.
+  if (import.meta.env.DEV) Object.assign(window, { __game: game });
+}
 
-// Lets browser tests inspect the running game; not included in the published build.
-if (import.meta.env.DEV) Object.assign(window, { __game: game });
+// The booth signs are drawn with this font, so wait for it; start anyway if it fails.
+document.fonts.load('50px Pacifico').then(launch, launch);

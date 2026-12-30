@@ -11,7 +11,7 @@ export class EntranceArch extends Attraction {
       this.colliders.push({ kind: 'circle', x, z: 32, r: 0.4 });
     }
     for (const s of [1, -1]) {
-      const arch = sign('CIRCUS TOUR', 7.4);
+      const arch = sign('Circus Tour', 7.4);
       arch.position.set(0, 5.9, 32 + s * 0.05);
       if (s < 0) arch.rotation.y = Math.PI;
       this.group.add(arch);

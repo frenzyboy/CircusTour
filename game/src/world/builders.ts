@@ -27,11 +27,14 @@ export function sign(text: string, width: number) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 96;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#2a1145'; g.fillRect(0, 0, 512, 96);
-  g.strokeStyle = '#ffd27a'; g.lineWidth = 8; g.strokeRect(4, 4, 504, 88);
-  g.fillStyle = '#ffe9b8'; g.font = 'bold 54px Georgia, serif';
+  const pink = g.createLinearGradient(0, 0, 512, 96);
+  pink.addColorStop(0, '#ff6b95');
+  pink.addColorStop(1, '#e63950');
+  g.fillStyle = pink; g.fillRect(0, 0, 512, 96);
+  g.strokeStyle = '#ffe3ec'; g.lineWidth = 8; g.strokeRect(4, 4, 504, 88);
+  g.fillStyle = '#ffffff'; g.font = '50px Pacifico, cursive';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, 256, 50, 480);
+  g.fillText(text, 256, 48, 470);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.Mesh(new THREE.PlaneGeometry(width, width * 96 / 512), new THREE.MeshBasicMaterial({ map: t }));
