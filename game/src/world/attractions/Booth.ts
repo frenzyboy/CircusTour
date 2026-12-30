@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { MiniGame } from '../../minigames/MiniGame';
 import { mat, mesh, sign, stripes } from '../builders';
 import { PlaySpot } from '../PlaySpot';
 import { Attraction } from './Attraction';
@@ -9,8 +10,10 @@ const SPOT_OFFSET = 3.6, RING_DISTANCE = 20;
 export class Booth extends Attraction {
   readonly spot: PlaySpot;
 
+  get name() { return this.game.info.name; }
+
   /** degrees: where it stands around the middle, 0 being the entrance. */
-  constructor(readonly name: string, degrees: number, color: number) {
+  constructor(degrees: number, color: number, readonly game: MiniGame) {
     super();
     const a = (degrees * Math.PI) / 180, rot = a + Math.PI;
     const x = Math.sin(a) * RING_DISTANCE, z = Math.cos(a) * RING_DISTANCE;
@@ -19,10 +22,15 @@ export class Booth extends Attraction {
     this.group.rotation.y = rot;
     this.colliders.push({ kind: 'box', x, z, hw: 2.6, hd: 1.5, rot });
     this.addStall(color);
+    this.group.add(game.group);
 
     this.group.updateMatrixWorld();
     const corner = (side: number) => this.group.localToWorld(new THREE.Vector3(side * 2.5, 3.25, 1.6));
     this.hangBulbs(corner(-1), corner(1), 0, 10);
+  }
+
+  override update(dt: number) {
+    this.game.update(dt);
   }
 
   private addStall(color: number) {

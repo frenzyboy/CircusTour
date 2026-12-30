@@ -1,3 +1,4 @@
+import { Vector2 } from 'three';
 import type { SettingsStore } from './SettingsStore';
 import { el } from '../ui/dom';
 
@@ -8,10 +9,13 @@ const CLICK_SLOP = 6;
 export class Input {
   /** Strafe (x) and forward (y), length at most 1. */
   move = { x: 0, y: 0 };
-  onAction = () => {};
+  /** point: where she clicked, from -1 to 1 on both axes, when the mouse is free. */
+  onAction = (_point?: Vector2) => {};
+  /** She tapped the picture itself on a touch screen. */
+  onTap = (_point: Vector2) => {};
   onHeart = () => {};
   onMenu = () => {};
-  onLeaveRide = () => {};
+  onLeave = () => {};
   enabled = false;
 
   private keys = new Set<string>();
@@ -31,7 +35,7 @@ export class Input {
       if (e.repeat) return;
       this.keys.add(e.code);
       if (e.code === 'KeyE') this.onAction();
-      if (e.code === 'KeyX') this.onLeaveRide();
+      if (e.code === 'KeyX') this.onLeave();
       if (e.code === 'KeyH') this.onHeart();
       if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
     });
@@ -67,7 +71,10 @@ export class Input {
     const endLook = (e: PointerEvent) => {
       if (e.pointerId !== this.lookPointer) return;
       this.lookPointer = null;
-      if (e.type === 'pointerup' && !this.settings.touchMode && this.dragged < CLICK_SLOP) this.clickUnlocked();
+      if (e.type !== 'pointerup' || this.dragged >= CLICK_SLOP || !this.enabled) return;
+      const point = new Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+      if (this.settings.touchMode) this.onTap(point);
+      else this.clickUnlocked(point);
     };
     canvas.addEventListener('pointerup', endLook);
     canvas.addEventListener('pointercancel', endLook);
@@ -76,7 +83,7 @@ export class Input {
     el('menuBtn').addEventListener('click', () => this.onMenu());
     el('heartBtn').addEventListener('pointerdown', () => this.onHeart());
     el('playBtn').addEventListener('click', () => this.onAction());
-    el('leaveBtn').addEventListener('click', () => this.onLeaveRide());
+    el('leaveBtn').addEventListener('click', () => this.onLeave());
     el('runBtn').addEventListener('pointerdown', () => this.setRun(!this.runToggle));
 
     settings.watch(() => {
@@ -122,8 +129,8 @@ export class Input {
     el('knob').style.transform = '';
   }
 
-  private clickUnlocked() {
-    if (this.lockRefused) this.onAction();
+  private clickUnlocked(point: Vector2) {
+    if (this.lockRefused) this.onAction(point);
     this.lock();
   }
 

@@ -11,6 +11,8 @@ export class Player {
   moving = false;
   onFootstep = () => {};
   private pitch = 0;
+  private lookCenter = 0;
+  private lookRange: number | null = null;
   private bob = 0;
   private readonly turn = new Quaternion();
   private readonly angles = new Euler(0, 0, 0, 'YXZ');
@@ -27,9 +29,16 @@ export class Player {
     this.pitch = 0;
   }
 
+  /** Lets her turn only this far from where she faces now, or freely with null. */
+  limitLook(range: number | null) {
+    this.lookCenter = this.yaw;
+    this.lookRange = range;
+  }
+
   look(input: Input) {
     const { x, y } = input.takeLook();
     this.yaw -= x;
+    if (this.lookRange !== null) this.yaw = Math.max(this.lookCenter - this.lookRange, Math.min(this.lookCenter + this.lookRange, this.yaw));
     this.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitch - y));
   }
 

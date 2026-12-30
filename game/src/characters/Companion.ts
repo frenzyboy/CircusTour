@@ -2,6 +2,7 @@ import { Quaternion, Vector3, type Object3D, type Scene } from 'three';
 import type { CollisionWorld, Point } from '../core/CollisionWorld';
 import type { Boy } from './Boy';
 import { HeartBurst } from './HeartBurst';
+import { Prizes } from './Prizes';
 
 const RADIUS = 0.4;
 const FOLLOW_DISTANCE = 2.4;
@@ -13,6 +14,7 @@ const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Moves the boy: he retraces her steps, then stands beside her when she stops. */
 export class Companion {
+  readonly prizes: Prizes;
   private readonly hearts = new HeartBurst();
   private trail: Point[] = [];
   private beside: Point | null = null;
@@ -23,21 +25,27 @@ export class Companion {
   constructor(scene: Scene, private readonly collision: CollisionWorld, private readonly boy: Boy) {
     boy.bubbleAnchor.add(this.hearts.group);
     scene.add(boy.root);
+    this.prizes = new Prizes(boy);
   }
 
   get position() { return this.boy.root.position; }
 
   place(p: Point, facing: number) {
-    this.position.set(p.x, 0, p.z);
-    this.boy.root.rotation.set(0, facing, 0);
-    this.boy.sitting = null;
-    this.boy.headTurn = 0;
+    this.boy.stand(p.x, p.z, facing);
+    this.prizes.lowRoof = false;
     this.trail = [];
     this.beside = null;
     this.idle = 0;
   }
 
   heart() { this.hearts.play(); }
+
+  /** He stands where he is, cheering or not. */
+  watch(dt: number, cheering: boolean) {
+    this.boy.cheering = cheering;
+    this.animate(dt, 0);
+    if (cheering) this.boy.happy = true;
+  }
 
   /** Keeps him on a ride's seat, turned toward her. */
   sitOn(seat: Object3D, her: Vector3, pose: 'chair' | 'saddle', dt: number) {

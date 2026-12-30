@@ -1,6 +1,6 @@
 # CircusTour plan
 
-A first-person night at the circus for two. The player is a girl exploring the fairground; a boy, controlled by the computer, follows her. She walks up to a booth, clicks or taps, and plays a circus mini game. It runs in the browser on phones and computers.
+A first-person night at the circus for two. The player is a girl exploring the fairground; a boy, controlled by the computer, follows her. They follow a one-way tour of rides and mini games that ends on the Ferris wheel. It runs in the browser on phones and computers.
 
 ## Decisions
 - **Language and tools:** TypeScript, Three.js (3D), Vite (dev server and build), HTML/CSS (menus).
@@ -33,25 +33,49 @@ They always ride together, with the boy seated beside or facing her. She boards 
 | Swing Ride | Neighbouring swings that fly outward | Reach out and hold hands | Planned |
 | Bumper Cars | Two cars; the boy drives his own | Bump him for points | Planned |
 
+## The tour
+One way, one stop at a time. Only the current stop is open, marked by a beam of light and an arrow at the top of the screen; finished stops stay closed. Progress is saved, so closing the page does not lose it. "Start over" in the menu begins again.
+
+| Stop | Type | Prize the boy carries |
+|---|---|---|
+| 1. Shooting Gallery | Game | Teddy bear |
+| 2. Balloon Darts | Game | Bunch of balloons |
+| 3. Ring Toss | Game | Flower bouquet |
+| 4. Teacups | Ride | |
+| 5. Carousel | Ride | |
+| 6. Knife Throwing | Game | Ringmaster hat |
+| 7. High Striker | Game | Champion medal |
+| 8. Tightrope | Game | Giant heart plushie |
+| 9. Ferris Wheel | Ride | The ending: he gives her everything |
+
+- Every game lasts 30 seconds and always gives its prize; the score decides the stars (up to 3). She can play again before taking the prize.
+- Leaving a game early does not finish the stop. Getting off a ride early does, except the Ferris wheel, which must be ridden to the end.
+
+## Personal ending
+The ending card has a button that opens his letter: a photo and a message. To make it yours, put these in `game/src/personal/`, then build:
+- `message.txt`: the letter, with line breaks kept. A short general letter is used if it is missing.
+- `photo.jpg` (or `.jpeg`, `.png`, `.webp`): optional; without it the letter shows only text.
+
+Git ignores this folder, so keep your own copy. Anyone who can open the published game can see both.
+
 ## Mini games
+All are played with one tap or button. 3 and 6 hits in a row multiply points by 2 and 3.
+
 | Game | How it plays |
 |---|---|
-| Shooting Gallery | Shoot moving ducks and targets |
-| Balloon Darts | Aim, then time the throw |
-| Ring Toss | Hold to set power, release to throw at bottles |
-| Knife Throwing | Hit a spinning wheel, avoid the performer |
-| High Striker | Stop the power bar at the top |
-| Tightrope | Balance left and right to cross |
-| Ferris wheel (finale) | The ride above, plus a photo and custom message |
-
-Winning earns tickets. Tickets buy prizes (teddy bear, flowers, hat) that she can give to the boy.
+| Shooting Gallery | Shoot ducks, stars, and hearts |
+| Balloon Darts | Pop balloons with darts |
+| Ring Toss | Toss when the moving marker is over a bottle; the gold one is worth more |
+| Knife Throwing | Throw at the spinning wheel, avoid the clowns |
+| High Striker | Swing when the marker is in the green |
+| Tightrope | Tap to lean back before the walker falls |
 
 ## Build steps
 - [x] **1. Fairground:** walking, collisions, attractions, joystick, menu, music, the boy following, and the DateWithMe characters and interface style
 - [x] **2. Rides for two, part 1:** the ride system, Carousel, Teacups, and Ferris Wheel
-- [ ] **3. Mini game system and Shooting Gallery:** the first playable game; the boy cheers
-- [ ] **4. Rides for two, part 2:** Roller Coaster, Swing Ride, and Bumper Cars
-- [ ] **5. Other mini games**, one at a time
-- [ ] **6. Tickets, prizes, and gifts**
-- [ ] **7. Ferris wheel ending:** photo and custom message, added to the existing ride
-- [ ] **8. Polish and publish:** art, sound, and a shareable link
+- [x] **3. Mini game system and Shooting Gallery**
+- [x] **4. Other mini games:** Balloon Darts, Ring Toss, Knife Throwing, High Striker, and Tightrope
+- [x] **5. One-way tour, prizes, and ending**
+- [x] **6. Personal ending:** photo and custom message
+- [ ] **7. Rides for two, part 2:** Roller Coaster, Swing Ride, and Bumper Cars, added as tour stops
+- [ ] **8. Polish and publish:** art, sound, testing on real phones, and a shareable link

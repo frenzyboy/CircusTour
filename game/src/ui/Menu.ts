@@ -4,7 +4,8 @@ import { el } from './dom';
 /** The settings menu. */
 export class Menu {
   onResume = () => {};
-  onHome = () => {};
+  onRestart = () => {};
+  private confirming = false;
   private readonly root = el('menu');
   private readonly rows = el('menuRows');
 
@@ -17,10 +18,24 @@ export class Menu {
     this.addToggle('Sound effects', 'sound');
     this.addChoice('Graphics', 'graphics', [['high', 'High'], ['low', 'Low (faster)']]);
     el('resumeBtn').onclick = () => this.onResume();
-    el('homeBtn').onclick = () => this.onHome();
+    el('restartBtn').onclick = () => this.confirmRestart();
   }
 
-  set open(open: boolean) { this.root.hidden = !open; }
+  set open(open: boolean) {
+    this.root.hidden = !open;
+    this.setConfirming(false);
+  }
+
+  /** Starting over loses the prizes, so it takes two taps. */
+  private confirmRestart() {
+    if (this.confirming) this.onRestart();
+    else this.setConfirming(true);
+  }
+
+  private setConfirming(confirming: boolean) {
+    this.confirming = confirming;
+    el('restartBtn').textContent = confirming ? 'Lose all prizes?' : 'Start over';
+  }
 
   private addRow(label: string, control: HTMLElement) {
     const row = document.createElement('label');

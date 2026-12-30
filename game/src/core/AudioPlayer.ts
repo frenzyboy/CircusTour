@@ -1,5 +1,6 @@
-import type { RideSound } from '../world/rides/Ride';
 import type { SettingsStore } from './SettingsStore';
+
+export type Sound = 'chime' | 'whoosh' | 'boom' | 'pop' | 'ding' | 'swish' | 'thud';
 
 // A small original waltz: [bass, chord] per bar, and three melody beats per bar (MIDI notes, 0 = rest).
 const BARS: [number, number[]][] = [
@@ -41,9 +42,13 @@ export class AudioPlayer {
     [76, 81, 88].forEach((n, i) => this.note(n, i * 0.08, 0.4, 0.3, 'sine', this.effects));
   }
 
-  play(sound: RideSound) {
+  play(sound: Sound) {
     if (sound === 'chime') this.chime();
     if (sound === 'whoosh') this.noise(0.5, 500, 1800, 0.35);
+    if (sound === 'pop') this.noise(0.09, 2600, 500, 0.5);
+    if (sound === 'swish') this.noise(0.16, 1500, 500, 0.25);
+    if (sound === 'thud') this.note(38, 0, 0.18, 0.7, 'triangle', this.effects);
+    if (sound === 'ding') this.note(88 + Math.floor(Math.random() * 3) * 2, 0.05, 0.3, 0.3, 'sine', this.effects);
     if (sound === 'boom') this.noise(1.1, 900, 80, 0.9);
   }
 

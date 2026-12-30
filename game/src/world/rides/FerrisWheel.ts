@@ -22,7 +22,7 @@ export class FerrisWheel extends Ride {
   constructor() {
     super({
       name: 'Ferris Wheel', tagline: 'All the way to the top 🎡', greeting: 'Here we go… 💕', action: 'Fireworks!', sound: 'boom',
-      center: { x: 23, z: -26 }, boardingDistance: 6, startLook: -0.55,
+      center: { x: 23, z: -26 }, boardingDistance: 6, lowRoof: true, mustFinish: true, startLook: -0.55,
     });
     this.machine.rotation.y = -0.72;
     this.wheel.position.y = HUB;

@@ -29,6 +29,8 @@ export abstract class Character {
   cheering = false;
   happy = false;
   sitting: 'chair' | 'saddle' | null = null;
+  /** Holds the arms forward, around prizes. */
+  carrying = false;
   /** Turns the head left (positive) or right, in radians. */
   headTurn = 0;
 
@@ -61,6 +63,25 @@ export abstract class Character {
     this.legs = [-1, 1].map((side) => this.buildLeg(side));
     this.arms = [-1, 1].map((side) => this.buildArm(side, cuff));
     this.buildFace();
+  }
+
+  /** Fixes something to a part of the body, so it moves along. */
+  attach(place: 'body' | 'head' | 'rightHand', object: THREE.Object3D, x: number, y: number, z: number) {
+    object.position.set(x, y, z);
+    const parent = { body: this.body, head: this.head, rightHand: this.arms[0] }[place];
+    parent.add(object);
+  }
+
+  /** Raises the speech bubble above a hat. */
+  set tall(tall: boolean) { this.bubbleAnchor.position.y = tall ? 3 : 2.65; }
+
+  /** Puts the character on the ground, facing the given way, with nothing else going on. */
+  stand(x: number, z: number, facing: number) {
+    this.root.position.set(x, 0, z);
+    this.root.rotation.set(0, facing, 0);
+    this.sitting = null;
+    this.headTurn = 0;
+    this.waving = this.cheering = false;
   }
 
   /** speed: how fast the character is walking, in metres per second. */
@@ -173,8 +194,8 @@ export abstract class Character {
 
   private animateArms(dt: number, speed: number) {
     const k = 1 - Math.exp(-dt * 10);
-    const swing = speed > 0 && !this.cheering ? Math.sin(this.stride) * 0.5 : 0;
-    const reach = this.sitting ? -0.8 : 0;
+    const swing = speed > 0 && !this.cheering ? Math.sin(this.stride) * (this.carrying ? 0.1 : 0.5) : 0;
+    const reach = this.cheering ? 0 : this.carrying ? -0.95 : this.sitting ? -0.8 : 0;
     let right = -0.12, left = 0.12;
     if (this.waving) right = -2.5 + Math.sin(this.time * 10) * 0.35;
     if (this.cheering) {

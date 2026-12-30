@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import type { CollisionWorld, Point } from '../core/CollisionWorld';
+import type { CollisionWorld } from '../core/CollisionWorld';
+import { BalloonDarts } from '../minigames/BalloonDarts';
+import { HighStriker } from '../minigames/HighStriker';
+import { KnifeThrowing } from '../minigames/KnifeThrowing';
+import { RingToss } from '../minigames/RingToss';
+import { ShootingGallery } from '../minigames/ShootingGallery';
+import { Tightrope } from '../minigames/Tightrope';
 import type { Attraction } from './attractions/Attraction';
 import { BigTop } from './attractions/BigTop';
 import { Booth } from './attractions/Booth';
@@ -12,20 +18,23 @@ import type { Ride } from './rides/Ride';
 import { Teacups } from './rides/Teacups';
 import { Sky } from './Sky';
 
-/** The whole fairground. Add new attractions to the lists here. */
+/** The whole fairground. Add new stops to the route here. */
 export class World {
   private readonly sky: Sky;
-  private readonly booths = [
-    new Booth('Shooting Gallery', 50, 0xd8344f),
-    new Booth('Balloon Darts', 90, 0x3a7bd5),
-    new Booth('Ring Toss', 130, 0x2fa66a),
-    new Booth('Knife Throwing', -50, 0x8e44ad),
-    new Booth('High Striker', -90, 0xe67e22),
-    new Booth('Tightrope', -130, 0x17a2a2),
+  /** The tour, in the order she visits: up the left side, through the middle, up the right side. */
+  readonly route: (Booth | Ride)[] = [
+    new Booth(-50, 0xd8344f, new ShootingGallery()),
+    new Booth(-90, 0x3a7bd5, new BalloonDarts()),
+    new Booth(-130, 0x2fa66a, new RingToss()),
+    new Teacups(),
+    new Carousel(),
+    new Booth(50, 0x8e44ad, new KnifeThrowing()),
+    new Booth(90, 0xe67e22, new HighStriker()),
+    new Booth(130, 0x17a2a2, new Tightrope()),
+    new FerrisWheel(),
   ];
-  private readonly rides = [new Carousel(), new FerrisWheel(), new Teacups()];
   private readonly attractions: Attraction[] = [
-    new Grounds(), new LampPosts(), new EntranceArch(), new BigTop(), ...this.booths, ...this.rides,
+    new Grounds(), new LampPosts(), new EntranceArch(), new BigTop(), ...this.route,
   ];
 
   constructor(scene: THREE.Scene, collision: CollisionWorld) {
@@ -34,17 +43,13 @@ export class World {
       scene.add(a.group);
       collision.add(...a.colliders);
     }
-    for (const booth of this.booths) scene.add(booth.spot.mesh);
+    for (const stop of this.route) scene.add(stop.spot.group);
     this.addBulbs(scene, this.attractions.flatMap((a) => a.bulbs));
-  }
-
-  /** The booth or ride whose circle contains p. */
-  activityAt(p: Point): Booth | Ride | null {
-    return [...this.booths, ...this.rides].find((a) => a.spot.contains(p)) ?? null;
   }
 
   update(dt: number) {
     this.attractions.forEach((a) => a.update(dt));
+    this.route.forEach((stop) => stop.spot.update(dt));
   }
 
   setQuality(high: boolean) {

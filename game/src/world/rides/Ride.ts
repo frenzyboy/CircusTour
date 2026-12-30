@@ -1,10 +1,9 @@
 import * as THREE from 'three';
+import type { Sound } from '../../core/AudioPlayer';
 import type { Point } from '../../core/CollisionWorld';
 import { mat, mesh, sign } from '../builders';
 import { Attraction } from '../attractions/Attraction';
 import { PlaySpot } from '../PlaySpot';
-
-export type RideSound = 'chime' | 'whoosh' | 'boom';
 
 export interface RideInfo {
   name: string;
@@ -14,11 +13,15 @@ export interface RideInfo {
   greeting: string;
   /** Label of the action button during the ride. */
   action: string;
-  sound: RideSound;
+  sound: Sound;
   /** Centre of the ride. */
   center: Point;
   /** From the centre to the circle where she boards. */
   boardingDistance: number;
+  /** True when the seats are under a roof too low for balloons. */
+  lowRoof?: boolean;
+  /** True when getting off early does not count as a visit. */
+  mustFinish?: boolean;
   /** Which way she looks at first, relative to her seat (positive is left). */
   startLook: number;
 }
@@ -34,7 +37,7 @@ export abstract class Ride extends Attraction {
   /** 'chair' sits with legs forward, 'saddle' with legs apart. */
   readonly pose: 'chair' | 'saddle' = 'chair';
   onSay = (_line: string) => {};
-  onSound = (_sound: RideSound) => {};
+  onSound = (_sound: Sound) => {};
 
   protected readonly machine = new THREE.Group();
   protected boarded = false;
@@ -48,9 +51,11 @@ export abstract class Ride extends Attraction {
     const away = Math.hypot(center.x, center.z), dir = away < 1 ? { x: 0, z: 1 } : { x: -center.x / away, z: -center.z / away };
     this.spot = new PlaySpot({ x: center.x + dir.x * boardingDistance, z: center.z + dir.z * boardingDistance });
     this.machine.position.set(center.x, 0, center.z);
-    this.group.add(this.machine, this.spot.mesh);
+    this.group.add(this.machine);
     this.addSign(Math.atan2(dir.x, dir.z));
   }
+
+  get name() { return this.info.name; }
 
   /** The direction she faces when standing in the circle looking at the ride. */
   get facing() {

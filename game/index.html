@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1a1438" />
   <title>Circus Tour</title>
-  <meta name="claude:search" content="A first-person 3D walk around a night-time circus for two. The player explores a fairground with a carousel, Ferris wheel, big top, and six game booths while a cartoon boy follows along, talks, and answers hearts. Works on phones with an on-screen joystick and on computers with keyboard and mouse. A cute virtual date game; the couple can ride the carousel, teacups, and Ferris wheel together, and the booth mini games are not open yet." />
+  <meta name="claude:search" content="A first-person 3D date at a night-time circus. The player follows a one-way tour of nine stops: six 30-second mini games (shooting gallery, balloon darts, ring toss, knife throwing, high striker, tightrope), teacups, a carousel, and a Ferris wheel at the end. A cartoon boy follows along and carries every prize won. Works on phones with a joystick and on computers." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎪</text></svg>" />
 </head>
 <body>
@@ -42,9 +42,45 @@
       <h2 class="script">Menu</h2>
       <div id="menuRows"></div>
       <div class="buttons">
-        <button id="homeBtn">Back to entrance</button>
+        <button id="restartBtn">Start over</button>
         <button id="resumeBtn" class="primary">Resume</button>
       </div>
+    </div>
+  </div>
+  <div id="result" class="overlay" hidden>
+    <div class="card" role="dialog" aria-labelledby="resultTitle">
+      <h2 id="resultTitle" class="script"></h2>
+      <div id="resultStars" role="img"></div>
+      <div id="resultScore"></div>
+      <p id="resultBest"></p>
+      <div id="resultPrize"></div>
+      <div class="buttons">
+        <button id="againBtn">Play again</button>
+        <button id="doneBtn" class="primary">Take it!</button>
+      </div>
+    </div>
+  </div>
+  <div id="ending" class="title" hidden>
+    <div class="card">
+      <p class="eyebrow">The end</p>
+      <h1>The <span class="script">best date</span> ever 💕</h1>
+      <p>I carried all of these for you. Thank you for tonight.</p>
+      <div id="endingPrizes"></div>
+      <p id="endingStars"></p>
+      <div class="buttons">
+        <button id="endingBtn">Start again</button>
+        <button id="letterBtn" class="primary">Read his letter 💌</button>
+      </div>
+    </div>
+  </div>
+  <div id="letter" class="overlay" hidden>
+    <div class="card" role="dialog" aria-labelledby="letterTitle">
+      <h2 id="letterTitle" class="script">For you</h2>
+      <div id="letterBody">
+        <img id="letterPhoto" alt="Our photo" hidden />
+        <p id="letterText"></p>
+      </div>
+      <button id="letterClose" class="primary">Keep it 💕</button>
     </div>
   </div>
   <div id="rotate" class="overlay" hidden>
