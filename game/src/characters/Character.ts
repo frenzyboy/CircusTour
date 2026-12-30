@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { glowTexture, part, soft } from './parts';
+import { glowTexture } from '../core/glowTexture';
+import { part, soft } from './parts';
 
 export interface Look {
   skin: string;
@@ -13,6 +14,7 @@ export interface Look {
 
 const HEAD_RADIUS = 0.55;
 const SHADOWLESS = { shadow: false };
+const HIP_HEIGHT = 0.56;
 const { lerp } = THREE.MathUtils;
 
 /**
@@ -26,6 +28,9 @@ export abstract class Character {
   waving = false;
   cheering = false;
   happy = false;
+  sitting: 'chair' | 'saddle' | null = null;
+  /** Turns the head left (positive) or right, in radians. */
+  headTurn = 0;
 
   protected readonly body = new THREE.Group();
   protected readonly head = new THREE.Group();
@@ -74,7 +79,7 @@ export abstract class Character {
 
   private buildLeg(side: number) {
     const hip = new THREE.Group(), shoe = new THREE.Group();
-    hip.position.set(0.12 * side, 0.56, 0);
+    hip.position.set(0.12 * side, HIP_HEIGHT, 0);
     shoe.position.set(0, -0.48, 0.05);
     part(new THREE.CapsuleGeometry(0.1, 0.14, 6, 14), soft('#ffffff', 0.5), shoe, [0, 0.02, 0], { rot: [Math.PI / 2, 0, 0], scale: [1.05, 1, 0.85] });
     part(new THREE.BoxGeometry(0.22, 0.04, 0.36), soft('#d9d4cf', 0.7), shoe, [0, -0.06, 0]);
@@ -150,18 +155,26 @@ export abstract class Character {
     const k = 1 - Math.exp(-dt * 10), t = this.time + this.seed, moving = speed > 0;
     this.stride += dt * (6 + speed * 2.2);
     const swing = moving ? Math.sin(this.stride) * 0.6 : 0;
-    this.legs[0].rotation.x = lerp(this.legs[0].rotation.x, swing, k);
-    this.legs[1].rotation.x = lerp(this.legs[1].rotation.x, -swing, k);
+    const lift = this.sitting === 'chair' ? -1.4 : this.sitting === 'saddle' ? -0.5 : 0;
+    const spread = this.sitting === 'saddle' ? 0.5 : 0;
+    this.legs.forEach((leg, i) => {
+      const side = i ? 1 : -1;
+      leg.rotation.x = lerp(leg.rotation.x, lift - swing * side, k);
+      leg.rotation.z = lerp(leg.rotation.z, spread * side, k);
+    });
     const hop = this.cheering ? Math.abs(Math.sin(this.time * 6)) * 0.25 : moving ? Math.abs(Math.sin(this.stride)) * 0.05 : 0;
-    this.body.position.y = lerp(this.body.position.y, hop + Math.sin(t * 2.4) * 0.012, k * 2 > 1 ? 1 : k * 2);
+    const seat = this.sitting ? -HIP_HEIGHT + 0.08 : 0; // hips on the seat
+    this.body.position.y = lerp(this.body.position.y, seat + hop + Math.sin(t * 2.4) * 0.012, k * 2 > 1 ? 1 : k * 2);
     this.body.rotation.z = Math.sin(t * 1.2) * 0.03;
     this.head.rotation.x = Math.sin(t * 0.7) * 0.04;
+    this.head.rotation.y = lerp(this.head.rotation.y, this.headTurn, k);
     this.head.rotation.z = Math.sin(t * 0.9) * 0.06;
   }
 
   private animateArms(dt: number, speed: number) {
     const k = 1 - Math.exp(-dt * 10);
     const swing = speed > 0 && !this.cheering ? Math.sin(this.stride) * 0.5 : 0;
+    const reach = this.sitting ? -0.8 : 0;
     let right = -0.12, left = 0.12;
     if (this.waving) right = -2.5 + Math.sin(this.time * 10) * 0.35;
     if (this.cheering) {
@@ -170,8 +183,8 @@ export abstract class Character {
     }
     this.arms[0].rotation.z = lerp(this.arms[0].rotation.z, right, k);
     this.arms[1].rotation.z = lerp(this.arms[1].rotation.z, left, k);
-    this.arms[0].rotation.x = lerp(this.arms[0].rotation.x, this.waving ? 0 : swing * -1, k);
-    this.arms[1].rotation.x = lerp(this.arms[1].rotation.x, swing, k);
+    this.arms[0].rotation.x = lerp(this.arms[0].rotation.x, this.waving ? 0 : reach - swing, k);
+    this.arms[1].rotation.x = lerp(this.arms[1].rotation.x, reach + swing, k);
   }
 
   private animateFace(dt: number) {

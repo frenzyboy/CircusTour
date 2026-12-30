@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1a1438" />
   <title>Circus Tour</title>
-  <meta name="claude:search" content="A first-person 3D walk around a night-time circus for two. The player explores a fairground with a carousel, Ferris wheel, big top, and six game booths while a cartoon boy follows along, talks, and answers hearts. Works on phones with an on-screen joystick and on computers with keyboard and mouse. A cute virtual date game; the booth mini games are not open yet." />
+  <meta name="claude:search" content="A first-person 3D walk around a night-time circus for two. The player explores a fairground with a carousel, Ferris wheel, big top, and six game booths while a cartoon boy follows along, talks, and answers hearts. Works on phones with an on-screen joystick and on computers with keyboard and mouse. A cute virtual date game; the couple can ride the carousel, teacups, and Ferris wheel together, and the booth mini games are not open yet." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎪</text></svg>" />
 </head>
 <body>
@@ -21,6 +21,7 @@
       <div id="actions">
         <button id="heartBtn" aria-label="Send a heart">♥</button>
         <button id="runBtn">Run</button>
+        <button id="leaveBtn">Get off</button>
         <button id="playBtn" disabled>Play</button>
       </div>
     </div>
@@ -35,6 +36,7 @@
       <p id="help"></p>
     </div>
   </div>
+  <div id="cut" aria-live="polite"><div><p id="cutLine"></p><h2 id="cutTitle" class="script"></h2></div></div>
   <div id="menu" class="overlay" hidden>
     <div class="card" role="dialog" aria-label="Menu">
       <h2 class="script">Menu</h2>

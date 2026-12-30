@@ -1,3 +1,4 @@
+import type { RideSound } from '../world/rides/Ride';
 import type { SettingsStore } from './SettingsStore';
 
 // A small original waltz: [bass, chord] per bar, and three melody beats per bar (MIDI notes, 0 = rest).
@@ -40,6 +41,12 @@ export class AudioPlayer {
     [76, 81, 88].forEach((n, i) => this.note(n, i * 0.08, 0.4, 0.3, 'sine', this.effects));
   }
 
+  play(sound: RideSound) {
+    if (sound === 'chime') this.chime();
+    if (sound === 'whoosh') this.noise(0.5, 500, 1800, 0.35);
+    if (sound === 'boom') this.noise(1.1, 900, 80, 0.9);
+  }
+
   footstep() {
     this.note(34 + Math.random() * 4, 0, 0.07, 0.35, 'triangle', this.effects);
   }
@@ -55,6 +62,23 @@ export class AudioPlayer {
       this.beat++;
       this.nextBeat += BEAT;
     }
+  }
+
+  /** A burst of noise whose tone slides from one pitch to another. */
+  private noise(length: number, from: number, to: number, volume: number) {
+    if (!this.ctx || !this.effects) return;
+    const { ctx } = this, at = ctx.currentTime, buffer = ctx.createBuffer(1, ctx.sampleRate * length, ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    source.buffer = buffer;
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(from, at);
+    filter.frequency.exponentialRampToValueAtTime(to, at + length);
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+    source.connect(filter).connect(gain).connect(this.effects);
+    source.start(at);
   }
 
   private note(midi: number, delay: number, length: number, volume: number, type: OscillatorType, out?: AudioNode) {

@@ -1,38 +1,28 @@
 import * as THREE from 'three';
-import type { Point } from '../../core/CollisionWorld';
 import { mat, mesh, sign, stripes } from '../builders';
+import { PlaySpot } from '../PlaySpot';
 import { Attraction } from './Attraction';
 
-const ZONE_RADIUS = 2.4, ZONE_OFFSET = 3.6, RING_DISTANCE = 20;
+const SPOT_OFFSET = 3.6, RING_DISTANCE = 20;
 
 /** A mini game stall. It faces the middle, with a glowing circle she stands in to play. */
 export class Booth extends Attraction {
-  private readonly zone: Point;
-  private readonly ring = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+  readonly spot: PlaySpot;
 
   /** degrees: where it stands around the middle, 0 being the entrance. */
   constructor(readonly name: string, degrees: number, color: number) {
     super();
     const a = (degrees * Math.PI) / 180, rot = a + Math.PI;
     const x = Math.sin(a) * RING_DISTANCE, z = Math.cos(a) * RING_DISTANCE;
-    this.zone = { x: x + Math.sin(rot) * ZONE_OFFSET, z: z + Math.cos(rot) * ZONE_OFFSET };
+    this.spot = new PlaySpot({ x: x + Math.sin(rot) * SPOT_OFFSET, z: z + Math.cos(rot) * SPOT_OFFSET });
     this.group.position.set(x, 0, z);
     this.group.rotation.y = rot;
     this.colliders.push({ kind: 'box', x, z, hw: 2.6, hd: 1.5, rot });
     this.addStall(color);
-    this.addZone();
 
     this.group.updateMatrixWorld();
     const corner = (side: number) => this.group.localToWorld(new THREE.Vector3(side * 2.5, 3.25, 1.6));
     this.hangBulbs(corner(-1), corner(1), 0, 10);
-  }
-
-  contains(p: Point) {
-    return Math.hypot(this.zone.x - p.x, this.zone.z - p.z) < ZONE_RADIUS;
-  }
-
-  highlight(on: boolean) {
-    this.ring.opacity = on ? 1 : 0.35;
   }
 
   private addStall(color: number) {
@@ -48,11 +38,5 @@ export class Booth extends Attraction {
     const title = sign(this.name, 4.2);
     title.position.set(0, 2.75, 1.55);
     this.group.add(title);
-  }
-
-  private addZone() {
-    const circle = new THREE.Mesh(new THREE.RingGeometry(ZONE_RADIUS - 0.18, ZONE_RADIUS, 40).rotateX(-Math.PI / 2), this.ring);
-    circle.position.set(0, 0.05, ZONE_OFFSET);
-    this.group.add(circle);
   }
 }

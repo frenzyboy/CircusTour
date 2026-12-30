@@ -9,8 +9,8 @@ export abstract class Attraction {
   /** Light bulb positions, in world coordinates. World draws them all at once. */
   readonly bulbs: THREE.Vector3[] = [];
 
-  /** Override to animate. */
-  update(_time: number) {}
+  /** Override to animate. dt is the seconds since the last frame. */
+  update(_dt: number) {}
 
   /** Override to switch costly effects off on slow devices. */
   setQuality(_high: boolean) {}

@@ -6,11 +6,14 @@ import { Player } from '../characters/Player';
 import { Hud } from '../ui/Hud';
 import { Menu } from '../ui/Menu';
 import { SpeechBubble } from '../ui/SpeechBubble';
+import { Transition } from '../ui/Transition';
 import type { Booth } from '../world/attractions/Booth';
+import { Ride } from '../world/rides/Ride';
 import { World } from '../world/World';
 import { AudioPlayer } from './AudioPlayer';
 import { CollisionWorld } from './CollisionWorld';
 import { Input } from './Input';
+import { RideSession } from './RideSession';
 import { SettingsStore } from './SettingsStore';
 import { TitleScene } from './TitleScene';
 
@@ -33,7 +36,8 @@ export class Game {
   private readonly boy: Companion;
   private readonly bubble: SpeechBubble;
   private title: TitleScene | null;
-  private booth: Booth | null = null;
+  private readonly rides: RideSession;
+  private activity: Booth | Ride | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -45,6 +49,7 @@ export class Game {
     this.boy = new Companion(this.scene, this.collision, boy);
     this.bubble = new SpeechBubble(boy.bubbleAnchor);
     this.title = new TitleScene(this.scene, this.camera, boy, new Girl());
+    this.rides = new RideSession(this.player, this.boy, this.hud, this.bubble, this.audio, new Transition());
     this.addLantern();
     this.connect();
   }
@@ -65,19 +70,30 @@ export class Game {
 
     this.hud.onStart = () => this.start();
     this.menu.onResume = () => this.setMenu(false);
-    this.menu.onHome = () => { this.goToEntrance(); this.setMenu(false); };
+    this.menu.onHome = () => { this.rides.cancel(); this.goToEntrance(); this.setMenu(false); };
     this.input.onMenu = () => this.setMenu(true);
     this.input.onHeart = () => { this.sendHeart(); };
-    this.input.onAction = () => { if (this.booth) this.hud.toast(`${this.booth.name} opens soon!`); };
+    this.input.onAction = () => this.act();
+    this.input.onLeaveRide = () => void this.rides.leave();
     this.player.onFootstep = () => this.audio.footstep();
   }
 
   /** A soft light she carries, so the boy's face is never in the dark. */
   private addLantern() {
-    const lantern = new THREE.PointLight('#ffd2a6', 7, 9);
+    const lantern = new THREE.PointLight('#ffd2a6', 2.6, 9, 1);
     lantern.position.set(0, 0.5, 0.3);
     this.camera.add(lantern);
     this.scene.add(this.camera);
+  }
+
+  private act() {
+    const { activity } = this;
+    if (this.rides.riding) this.rides.act();
+    else if (activity instanceof Ride) {
+      this.setActivity(null);
+      void this.rides.board(activity);
+    }
+    else if (activity) this.hud.toast(`${activity.name} opens soon!`);
   }
 
   private sendHeart() {
@@ -106,6 +122,7 @@ export class Game {
   }
 
   private setMenu(open: boolean) {
+    if (this.rides.busy) return;
     this.menu.open = open;
     this.input.enabled = !open;
     this.input.reset();
@@ -113,13 +130,15 @@ export class Game {
     else this.input.lock();
   }
 
-  private setBooth(next: Booth | null) {
-    if (next === this.booth) return;
-    this.booth?.highlight(false);
-    next?.highlight(true);
-    this.booth = next;
-    this.hud.showBooth(next?.name ?? null);
-    if (next) this.bubble.say(`Ooh, ${next.name}!`);
+  private setActivity(next: Booth | Ride | null) {
+    if (next === this.activity) return;
+    this.activity?.spot.highlight(false);
+    next?.spot.highlight(true);
+    this.activity = next;
+    if (!next) { this.hud.showActivity(null); return; }
+    const isRide = next instanceof Ride, name = isRide ? next.info.name : next.name;
+    this.hud.showActivity(name, isRide ? 'Ride' : 'Play');
+    this.bubble.say(isRide ? `Let's ride the ${name}! 💕` : `Ooh, ${name}!`);
   }
 
   private resize() {
@@ -132,16 +151,29 @@ export class Game {
   private frame(now: number) {
     this.timer.update(now);
     const dt = Math.min(this.timer.getDelta(), 0.05);
-    if (this.input.enabled) {
-      this.input.update();
-      this.player.update(dt, this.input);
-      this.boy.update(dt, this.player.position, this.player.yaw, this.player.moving);
-      this.setBooth(this.world.boothAt(this.player.position));
+    if (this.title) {
+      this.world.update(dt);
+      this.title.update(dt);
+    } else if (this.input.enabled) {
+      this.play(dt);
     }
-    this.world.update(this.timer.getElapsed());
-    if (this.title) this.title.update(dt);
-    else this.player.applyTo(this.camera);
     this.bubble.update(this.camera);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** One step of the game itself. Skipped while the menu is open, so rides wait too. */
+  private play(dt: number) {
+    this.input.update();
+    this.world.update(dt);
+    if (this.rides.riding) {
+      this.rides.update(dt, this.input, this.camera);
+      return;
+    }
+    if (!this.rides.busy) {
+      this.player.update(dt, this.input);
+      this.setActivity(this.world.activityAt(this.player.position));
+    }
+    this.boy.update(dt, this.player.position, this.player.yaw, this.player.moving && !this.rides.busy);
+    this.player.applyTo(this.camera);
   }
 }

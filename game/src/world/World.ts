@@ -3,11 +3,13 @@ import type { CollisionWorld, Point } from '../core/CollisionWorld';
 import type { Attraction } from './attractions/Attraction';
 import { BigTop } from './attractions/BigTop';
 import { Booth } from './attractions/Booth';
-import { Carousel } from './attractions/Carousel';
 import { EntranceArch } from './attractions/EntranceArch';
-import { FerrisWheel } from './attractions/FerrisWheel';
 import { Grounds } from './attractions/Grounds';
 import { LampPosts } from './attractions/LampPosts';
+import { Carousel } from './rides/Carousel';
+import { FerrisWheel } from './rides/FerrisWheel';
+import type { Ride } from './rides/Ride';
+import { Teacups } from './rides/Teacups';
 import { Sky } from './Sky';
 
 /** The whole fairground. Add new attractions to the lists here. */
@@ -21,8 +23,9 @@ export class World {
     new Booth('High Striker', -90, 0xe67e22),
     new Booth('Tightrope', -130, 0x17a2a2),
   ];
+  private readonly rides = [new Carousel(), new FerrisWheel(), new Teacups()];
   private readonly attractions: Attraction[] = [
-    new Grounds(), new LampPosts(), new EntranceArch(), new BigTop(), new Carousel(), new FerrisWheel(), ...this.booths,
+    new Grounds(), new LampPosts(), new EntranceArch(), new BigTop(), ...this.booths, ...this.rides,
   ];
 
   constructor(scene: THREE.Scene, collision: CollisionWorld) {
@@ -31,15 +34,17 @@ export class World {
       scene.add(a.group);
       collision.add(...a.colliders);
     }
+    for (const booth of this.booths) scene.add(booth.spot.mesh);
     this.addBulbs(scene, this.attractions.flatMap((a) => a.bulbs));
   }
 
-  boothAt(p: Point): Booth | null {
-    return this.booths.find((b) => b.contains(p)) ?? null;
+  /** The booth or ride whose circle contains p. */
+  activityAt(p: Point): Booth | Ride | null {
+    return [...this.booths, ...this.rides].find((a) => a.spot.contains(p)) ?? null;
   }
 
-  update(time: number) {
-    this.attractions.forEach((a) => a.update(time));
+  update(dt: number) {
+    this.attractions.forEach((a) => a.update(dt));
   }
 
   setQuality(high: boolean) {

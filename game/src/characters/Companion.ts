@@ -1,4 +1,4 @@
-import type { Scene } from 'three';
+import { Quaternion, Vector3, type Object3D, type Scene } from 'three';
 import type { CollisionWorld, Point } from '../core/CollisionWorld';
 import type { Boy } from './Boy';
 import { HeartBurst } from './HeartBurst';
@@ -6,6 +6,7 @@ import { HeartBurst } from './HeartBurst';
 const RADIUS = 0.4;
 const FOLLOW_DISTANCE = 2.4;
 const PERSONAL_SPACE = 1.1;
+const MAX_HEAD_TURN = 1.2;
 const STAND_AHEAD = 2.5, STAND_ASIDE = 1.1;
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -16,6 +17,8 @@ export class Companion {
   private trail: Point[] = [];
   private beside: Point | null = null;
   private idle = 0;
+  private readonly toHer = new Vector3();
+  private readonly turn = new Quaternion();
 
   constructor(scene: Scene, private readonly collision: CollisionWorld, private readonly boy: Boy) {
     boy.bubbleAnchor.add(this.hearts.group);
@@ -26,13 +29,26 @@ export class Companion {
 
   place(p: Point, facing: number) {
     this.position.set(p.x, 0, p.z);
-    this.boy.root.rotation.y = facing;
+    this.boy.root.rotation.set(0, facing, 0);
+    this.boy.sitting = null;
+    this.boy.headTurn = 0;
     this.trail = [];
     this.beside = null;
     this.idle = 0;
   }
 
   heart() { this.hearts.play(); }
+
+  /** Keeps him on a ride's seat, turned toward her. */
+  sitOn(seat: Object3D, her: Vector3, pose: 'chair' | 'saddle', dt: number) {
+    const { root } = this.boy;
+    seat.getWorldPosition(root.position);
+    seat.getWorldQuaternion(root.quaternion);
+    this.toHer.copy(her).sub(root.position).applyQuaternion(this.turn.copy(root.quaternion).invert());
+    this.boy.sitting = pose;
+    this.boy.headTurn = Math.max(-MAX_HEAD_TURN, Math.min(MAX_HEAD_TURN, Math.atan2(this.toHer.x, this.toHer.z)));
+    this.animate(dt, 0);
+  }
 
   update(dt: number, player: Point, yaw: number, playerMoving: boolean) {
     const me = this.position;
@@ -86,6 +102,10 @@ export class Companion {
     if (face === null || this.hearts.active) face = Math.atan2(player.x - me.x, player.z - me.z);
     const turn = Math.atan2(Math.sin(face - this.boy.root.rotation.y), Math.cos(face - this.boy.root.rotation.y));
     this.boy.root.rotation.y += turn * Math.min(1, dt * 9);
+    this.animate(dt, speed);
+  }
+
+  private animate(dt: number, speed: number) {
     this.boy.waving = this.boy.happy = this.hearts.active;
     this.boy.update(dt, speed);
     this.hearts.update(dt);

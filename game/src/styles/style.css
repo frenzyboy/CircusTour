@@ -104,3 +104,12 @@ button.primary { color: #fff; background: var(--pink); box-shadow: 0 8px 24px rg
 #actions #runBtn.on, #actions #playBtn:not(:disabled) { color: #fff; background: var(--pink); box-shadow: 0 8px 24px rgba(230, 57, 80, .55); }
 .lefty #stick { left: auto; right: var(--right); }
 .lefty #actions { right: auto; left: var(--left); }
+
+/* ---------- rides ---------- */
+#leaveBtn, .riding #runBtn { display: none; }
+.riding #leaveBtn { display: block; }
+.riding #stick { display: none; }
+
+#cut { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; padding: 24px; text-align: center; color: #e9dcf5; background: radial-gradient(circle at 50% 40%, #3b2457, #150c24 75%); opacity: 0; pointer-events: none; transition: opacity .45s; }
+#cut.on { opacity: 1; pointer-events: auto; }
+#cutTitle { font-size: clamp(30px, 7vw, 54px); color: #ffd6e2; text-shadow: 0 4px 30px rgba(255, 100, 150, .45); }

@@ -11,6 +11,7 @@ export class Input {
   onAction = () => {};
   onHeart = () => {};
   onMenu = () => {};
+  onLeaveRide = () => {};
   enabled = false;
 
   private keys = new Set<string>();
@@ -30,6 +31,7 @@ export class Input {
       if (e.repeat) return;
       this.keys.add(e.code);
       if (e.code === 'KeyE') this.onAction();
+      if (e.code === 'KeyX') this.onLeaveRide();
       if (e.code === 'KeyH') this.onHeart();
       if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
     });
@@ -74,6 +76,7 @@ export class Input {
     el('menuBtn').addEventListener('click', () => this.onMenu());
     el('heartBtn').addEventListener('pointerdown', () => this.onHeart());
     el('playBtn').addEventListener('click', () => this.onAction());
+    el('leaveBtn').addEventListener('click', () => this.onLeaveRide());
     el('runBtn').addEventListener('pointerdown', () => this.setRun(!this.runToggle));
 
     settings.watch(() => {
